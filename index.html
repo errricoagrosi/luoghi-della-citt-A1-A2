@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e5aa8">
+<title>Le parole della città</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#fff; --ink:#1b2430; --muted:#5b6777;
+  --brand:#1e5aa8; --brand-d:#14407a; --ok:#1f8f4e; --okbg:#dff5e8;
+  --ko:#c0392b; --kobg:#fbe3df; --line:#d6dde8; --accent:#f2a900;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35;-webkit-tap-highlight-color:transparent}
+#app{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.top h1,.top h2{margin:0;font-size:1.25rem;flex:1}
+.back{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:48px;min-width:48px;font-size:1.3rem}
+.hero{text-align:center;padding:10px 0 6px}
+.hero .big{font-size:3rem;letter-spacing:6px}
+.hero h1{margin:6px 0 2px;font-size:1.7rem;color:var(--brand-d)}
+.hero p{margin:0;color:var(--muted)}
+.lvl{display:flex;gap:8px;margin:14px 0;justify-content:center}
+.lvl button{border:2px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:10px 18px;min-height:48px;font-weight:700}
+.lvl button.on{background:var(--brand);color:#fff}
+.menu{display:grid;gap:12px}
+.mbtn{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;min-height:76px;box-shadow:0 2px 0 var(--line)}
+.mbtn:active{transform:translateY(1px)}
+.mbtn .ic{font-size:2.2rem;width:52px;text-align:center}
+.mbtn b{display:block;font-size:1.1rem}
+.mbtn small{color:var(--muted);font-size:.85rem}
+.mbtn .st{margin-left:auto;font-size:1rem;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;text-align:center}
+.card .emo{font-size:5rem;line-height:1.1}
+.card .txt{font-size:1.25rem}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.opts{display:grid;gap:10px}
+.opts.grid{grid-template-columns:1fr 1fr}
+.opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;min-height:60px;font-size:1.15rem;font-weight:600}
+.opts.grid .opt{font-size:3rem;min-height:100px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ko{background:var(--kobg);border-color:var(--ko)}
+.opt:disabled{cursor:default}
+.primary{background:var(--brand);color:#fff;border:0;border-radius:14px;padding:14px 22px;min-height:54px;font-weight:700;font-size:1.1rem;width:100%;margin-top:12px}
+.sec{background:#fff;border:2px solid var(--brand);color:var(--brand);border-radius:14px;padding:12px 18px;min-height:52px;font-weight:700}
+.say{background:var(--accent);border:0;border-radius:50%;width:64px;height:64px;font-size:1.8rem;margin:6px auto}
+.fb{margin-top:12px;padding:12px;border-radius:12px;font-weight:600;text-align:center}
+.fb.ok{background:var(--okbg);color:#14593a}
+.fb.ko{background:var(--kobg);color:#8a2318}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;min-height:110px}
+.gc .e{font-size:2.4rem;display:block}
+.gc span{font-size:.95rem;font-weight:600}
+.gc.sel{border-color:var(--brand);background:#eaf1fb}
+.street{display:flex;justify-content:space-between;gap:4px;background:#e8edf3;border-bottom:8px solid #9aa5b4;border-radius:12px 12px 0 0;padding:10px 4px 6px}
+.street div{flex:1;text-align:center;font-size:.72rem;line-height:1.15}
+.street div b{display:block;font-size:2rem;font-weight:400}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.slot{width:44px;height:54px;border-bottom:4px solid var(--brand);font-size:2rem;font-weight:700;text-align:center;color:var(--brand-d)}
+.slots.ok .slot{color:var(--ok);border-color:var(--ok)}
+.slots.ko{animation:sh .35s}
+.slots.ko .slot{color:var(--ko);border-color:var(--ko)}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.tile{width:52px;height:58px;border-radius:12px;border:2px solid var(--brand);background:#fff;font-size:1.7rem;font-weight:700;color:var(--brand-d)}
+.tile:disabled{opacity:.25}
+.row{display:flex;gap:10px;justify-content:center}
+.stars{font-size:3rem;letter-spacing:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:9}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+@media (max-width:380px){html{font-size:16px}.slot{width:36px}.tile{width:46px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* ============ DATI: modifica qui i luoghi ============
+   a = articolo, n = nome, e = emoji, l = livello (1 = A1, 2 = A2),
+   v = "dove" (dopo "Vado" / "Sono"), need = frase per "Dove vado?" */
+const P = [
+ {a:"la",n:"scuola",e:"🏫",l:1,v:"a scuola",need:"Voglio imparare l'italiano."},
+ {a:"l'",n:"ospedale",e:"🏥",l:1,v:"all'ospedale",need:"Sto molto male."},
+ {a:"la",n:"farmacia",e:"💊",l:1,v:"in farmacia",need:"Ho mal di testa. Compro una medicina."},
+ {a:"il",n:"supermercato",e:"🛒",l:1,v:"al supermercato",need:"Compro latte, pasta e frutta."},
+ {a:"la",n:"banca",e:"🏦",l:1,v:"in banca",need:"Voglio aprire un conto."},
+ {a:"la",n:"posta",e:"📮",l:1,v:"alla posta",need:"Devo spedire una lettera."},
+ {a:"il",n:"bar",e:"☕",l:1,v:"al bar",need:"Bevo un caffè."},
+ {a:"il",n:"ristorante",e:"🍽️",l:1,v:"al ristorante",need:"Ho fame. Mangio una pizza."},
+ {a:"la",n:"stazione",e:"🚉",l:1,v:"alla stazione",need:"Prendo il treno."},
+ {a:"il",n:"parco",e:"🌳",l:1,v:"al parco",need:"Faccio una passeggiata tra gli alberi."},
+ {a:"la",n:"panetteria",e:"🥖",l:1,v:"in panetteria",need:"Compro il pane."},
+ {a:"la",n:"chiesa",e:"⛪",l:1,v:"in chiesa",need:"Vado a pregare."},
+ {a:"la",n:"fermata dell'autobus",e:"🚌",l:2,v:"alla fermata dell'autobus",need:"Aspetto l'autobus."},
+ {a:"il",n:"comune",e:"🏛️",l:2,v:"in comune",need:"Chiedo un documento."},
+ {a:"il",n:"mercato",e:"🧺",l:2,v:"al mercato",need:"Compro frutta e verdura fresca."},
+ {a:"la",n:"biblioteca",e:"📚",l:2,v:"in biblioteca",need:"Prendo un libro in prestito."},
+ {a:"il",n:"cinema",e:"🎬",l:2,v:"al cinema",need:"Guardo un film."},
+ {a:"il",n:"museo",e:"🖼️",l:2,v:"al museo",need:"Guardo quadri e statue."},
+ {a:"la",n:"piazza",e:"⛲",l:2,v:"in piazza",need:"Incontro gli amici."},
+ {a:"il",n:"ponte",e:"🌉",l:2,v:"sul ponte",need:"Attraverso il fiume."}
+];
+
+/* ============ UTILITÀ ============ */
+const app = document.getElementById("app");
+const store = {
+  get(k,d){try{const v=localStorage.getItem("cpia_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("cpia_"+k,JSON.stringify(v))}catch(e){}}
+};
+let lvl = store.get("lvl",1);
+const pool = () => P.filter(p => p.l <= lvl);
+const lab = p => p.a.endsWith("'") ? p.a+p.n : p.a+" "+p.n;
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const others = (t,k=3) => shuffle(pool().filter(x=>x!==t)).slice(0,k);
+
+function toast(m){
+  const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+function speak(text){
+  if(!("speechSynthesis" in window)){toast("Audio non disponibile su questo telefono");return}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang="it-IT";u.rate=.85;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith("it"));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){toast("Audio non disponibile")}
+}
+if("speechSynthesis" in window){speechSynthesis.getVoices();}
+
+const starsOf = id => store.get("best_"+id,0);
+const starStr = n => "★".repeat(n)+"☆".repeat(3-n);
+function saveBest(id,n){ if(n>starsOf(id)) store.set("best_"+id,n); }
+function topbar(title){
+  return `<div class="top"><button class="back" aria-label="Torna al menu" onclick="home()">←</button><h2>${title}</h2></div>`;
+}
+
+/* ============ HOME ============ */
+const ACTS = [
+  {id:"learn", ic:"👀", t:"Impara le parole", s:"Guarda, ascolta, ripeti", run:()=>learn()},
+  {id:"match", ic:"🖼️", t:"Che cos'è?", s:"Guarda l'immagine e scegli la parola", run:()=>runQuiz("match","Che cos'è?",makeMatch)},
+  {id:"listen",ic:"👂", t:"Ascolta e scegli", s:"Ascolta la parola e scegli l'immagine", run:()=>runQuiz("listen","Ascolta e scegli",makeListen)},
+  {id:"need", ic:"🧭", t:"Dove vado?", s:"Leggi la frase e scegli il posto", run:()=>runQuiz("need","Dove vado?",makeNeed)},
+  {id:"street",ic:"🏘️",t:"Nella strada", s:"A destra, a sinistra, tra…", run:()=>runQuiz("street","Nella strada",makeStreet)},
+  {id:"spell", ic:"✍️", t:"Scrivi la parola", s:"Metti le lettere in ordine", run:()=>spell()}
+];
+
+function home(){
+  try{speechSynthesis.cancel()}catch(e){}
+  app.innerHTML = `
+  <div class="hero">
+    <div class="big">🏫🏥🏦</div>
+    <h1>Le parole della città</h1>
+    <p>Italiano A1 / A2 · I luoghi della città</p>
+  </div>
+  <div class="lvl" role="group" aria-label="Livello">
+    <button class="${lvl===1?'on':''}" onclick="setLvl(1)">A1 · 12 luoghi</button>
+    <button class="${lvl===2?'on':''}" onclick="setLvl(2)">A1 + A2 · ${P.length} luoghi</button>
+  </div>
+  <div class="menu">
+    ${ACTS.map((a,i)=>`
+      <button class="mbtn" onclick="ACTS[${i}].run()">
+        <span class="ic">${a.ic}</span>
+        <span><b>${a.t}</b><small>${a.s}</small></span>
+        ${a.id==="learn"?"":`<span class="st" aria-label="Risultato migliore">${starStr(starsOf(a.id+lvl))}</span>`}
+      </button>`).join("")}
+  </div>
+  <footer>Corso di alfabetizzazione · CPIA</footer>`;
+  window.scrollTo(0,0);
+}
+function setLvl(n){lvl=n;store.set("lvl",n);home();}
+
+/* ============ IMPARA ============ */
+function learn(sel){
+  const list = pool();
+  const p = sel!=null ? list[sel] : null;
+  app.innerHTML = topbar("Impara le parole") + `
+    ${p?`<div class="card">
+      <div class="emo">${p.e}</div>
+      <div class="txt"><b>${lab(p)}</b></div>
+      <button class="say" aria-label="Ascolta" onclick="speak('${lab(p).replace(/'/g,"\\'")}')">🔊</button>
+      <div class="txt">Sono <b>${p.v}</b>.<br>Vado <b>${p.v}</b>.</div>
+      <div style="margin-top:8px"><button class="sec" onclick="speak('Sono ${p.v.replace(/'/g,"\\'")}. Vado ${p.v.replace(/'/g,"\\'")}.')">🔊 Ascolta le frasi</button></div>
+    </div>`:`<p style="text-align:center;color:var(--muted)">Tocca un luogo.</p>`}
+    <div class="grid-cards">
+      ${list.map((x,i)=>`<button class="gc ${i===sel?'sel':''}" onclick="learn(${i});speak('${lab(x).replace(/'/g,"\\'")}')"><span class="e">${x.e}</span><span>${lab(x)}</span></button>`).join("")}
+    </div>`;
+}
+
+/* ============ MOTORE QUIZ ============ */
+function runQuiz(id,title,make,N=8){
+  const key = id+lvl;
+  let i=0,score=0;
+  const deck = shuffle(pool());
+  const qs = Array.from({length:N},(_,k)=>make(deck[k%deck.length]));
+  function show(){
+    if(i>=N) return end();
+    const q=qs[i];
+    app.innerHTML = topbar(title) + `
+      <div class="prog" aria-hidden="true"><i style="width:${i/N*100}%"></i></div>
+      <div class="card">${q.prompt}</div>
+      <div class="opts ${q.grid?'grid':''}">
+        ${q.options.map((o,j)=>`<button class="opt" data-j="${j}" ${o.label?`aria-label="${o.label}"`:""}>${o.html}</button>`).join("")}
+      </div>
+      <div id="fb"></div>`;
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+    const s=app.querySelector("[data-say]");
+    if(s){s.onclick=()=>speak(q.say);}
+    if(q.say && q.auto) setTimeout(()=>speak(q.say),250);
+  }
+  function answer(j){
+    const q=qs[i];
+    const btns=[...app.querySelectorAll(".opt")];
+    btns.forEach((b,k)=>{b.disabled=true;if(q.options[k].ok)b.classList.add("ok");});
+    const good=q.options[j].ok;
+    if(good)score++; else btns[j].classList.add("ko");
+    document.getElementById("fb").innerHTML=`
+      <div class="fb ${good?'ok':'ko'}">${good?"✔ Bravo!":"✘ Non è giusto."} ${q.explain}</div>
+      <button class="primary" id="nx">${i+1<N?"Avanti →":"Vedi il risultato"}</button>`;
+    if(q.sayAfter) speak(q.sayAfter);
+    document.getElementById("nx").onclick=()=>{i++;show();};
+    document.getElementById("nx").focus();
+  }
+  function end(){
+    const st = score/N>=.9?3:score/N>=.6?2:1;
+    saveBest(key,st);
+    app.innerHTML = topbar(title) + `
+      <div class="card">
+        <div class="stars">${starStr(st)}</div>
+        <h2>${score} / ${N}</h2>
+        <p class="txt">${st===3?"Ottimo lavoro! 🎉":st===2?"Bene! Continua così.":"Riprova, puoi fare meglio!"}</p>
+      </div>
+      <div class="row"><button class="sec" onclick="home()">Menu</button><button class="primary" style="margin:0;width:auto" id="again">Ancora</button></div>`;
+    document.getElementById("again").onclick=()=>runQuiz(id,title,make,N);
+  }
+  show();
+}
+
+/* ---- tipi di domanda ---- */
+function makeMatch(t){
+  return {
+    prompt:`<div class="emo">${t.e}</div><div class="txt">Che cos'è?</div>`,
+    options:shuffle([t,...others(t)]).map(x=>({html:lab(x),ok:x===t})),
+    explain:`È ${lab(t)}.`, sayAfter:lab(t)
+  };
+}
+function makeListen(t){
+  return {
+    prompt:`<button class="say" data-say aria-label="Ascolta di nuovo">🔊</button><div class="txt">Ascolta e scegli l'immagine.</div>`,
+    say:lab(t), auto:true, grid:true,
+    options:shuffle([t,...others(t)]).map(x=>({html:x.e,label:lab(x),ok:x===t})),
+    explain:`Era ${lab(t)}.`
+  };
+}
+function makeNeed(t){
+  return {
+    prompt:`<div class="txt"><b>${t.need}</b></div><button class="say" data-say aria-label="Ascolta la frase">🔊</button><div class="txt">Dove vado?</div>`,
+    say:t.need,
+    options:shuffle([t,...others(t)]).map(x=>({html:"Vado "+x.v,ok:x===t})),
+    explain:`Vado ${t.v}.`, sayAfter:"Vado "+t.v
+  };
+}
+function makeStreet(){
+  const row=shuffle(pool()).slice(0,5);
+  const cells=`<div class="street">${row.map(r=>`<div><b>${r.e}</b>${lab(r)}</div>`).join("")}</div>`;
+  const between=Math.random()<.5;
+  let prompt,ans;
+  if(between){
+    const k=1+Math.floor(Math.random()*3);
+    ans=row[k];
+    prompt=`${cells}<p class="txt" style="margin-bottom:0">Che cosa c'è <b>tra</b> ${lab(row[k-1])} e ${lab(row[k+1])}?</p>`;
+  }else{
+    const right=Math.random()<.5;
+    const k=right?Math.floor(Math.random()*4):1+Math.floor(Math.random()*4);
+    const t=row[k]; ans=right?row[k+1]:row[k-1];
+    prompt=`${cells}<p class="txt" style="margin-bottom:0">Che cosa c'è subito <b>a ${right?"destra":"sinistra"}</b> di: <b>${lab(t)}</b>?</p>`;
+  }
+  const opts=shuffle(between?row.filter(x=>x!==ans).slice(0,3).concat(ans):row.filter(x=>x!==ans).slice(0,3).concat(ans));
+  return {
+    prompt,
+    options:opts.map(x=>({html:lab(x),ok:x===ans})),
+    explain:`La risposta è ${lab(ans)}.`
+  };
+}
+
+/* ============ SCRIVI LA PAROLA ============ */
+function spell(){
+  const words = shuffle(pool().filter(p=>/^[a-zàèéìòù]+$/.test(p.n))).slice(0,6);
+  let i=0,firstTry=0,errors=0;
+  function show(){
+    if(i>=words.length) return end();
+    const w=words[i], word=w.n;
+    errors=0;
+    const letters=shuffle(word.split(""));
+    let typed=[]; // indici tessere usate
+    app.innerHTML = topbar("Scrivi la parola") + `
+      <div class="prog" aria-hidden="true"><i style="width:${i/words.length*100}%"></i></div>
+      <div class="card">
+        <div class="emo">${w.e}</div>
+        <button class="say" aria-label="Ascolta" id="sp">🔊</button>
+        <div class="slots" id="slots" aria-live="polite"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="row"><button class="sec" id="del">← Cancella</button></div>
+      <div id="fb"></div>`;
+    const slots=document.getElementById("slots"), tiles=document.getElementById("tiles");
+    document.getElementById("sp").onclick=()=>speak(lab(w));
+    setTimeout(()=>speak(lab(w)),250);
+    function draw(){
+      slots.className="slots";
+      slots.innerHTML=word.split("").map((_,k)=>`<div class="slot">${typed[k]!=null?letters[typed[k]]:""}</div>`).join("");
+      tiles.innerHTML=letters.map((c,k)=>`<button class="tile" data-k="${k}" ${typed.includes(k)?"disabled":""}>${c}</button>`).join("");
+      tiles.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{typed.push(+b.dataset.k);draw();if(typed.length===word.length)check();});
+    }
+    function check(){
+      const guess=typed.map(k=>letters[k]).join("");
+      if(guess===word){
+        slots.classList.add("ok");
+        if(errors===0)firstTry++;
+        document.getElementById("fb").innerHTML=`<div class="fb ok">✔ Bravo! ${lab(w)}</div><button class="primary" id="nx">${i+1<words.length?"Avanti →":"Vedi il risultato"}</button>`;
+        tiles.querySelectorAll(".tile").forEach(b=>b.disabled=true);
+        document.getElementById("del").disabled=true;
+        speak(lab(w));
+        document.getElementById("nx").onclick=()=>{i++;show();};
+        document.getElementById("nx").focus();
+      }else{
+        errors++;
+        slots.classList.add("ko");
+        document.getElementById("fb").innerHTML=`<div class="fb ko">✘ Riprova.</div>`;
+        setTimeout(()=>{typed=[];document.getElementById("fb").innerHTML="";draw();},900);
+      }
+    }
+    document.getElementById("del").onclick=()=>{typed.pop();document.getElementById("fb").innerHTML="";draw();};
+    draw();
+  }
+  function end(){
+    const N=words.length, r=firstTry/N, st=r>=.9?3:r>=.6?2:1;
+    saveBest("spell"+lvl,st);
+    app.innerHTML = topbar("Scrivi la parola") + `
+      <div class="card"><div class="stars">${starStr(st)}</div><h2>${firstTry} / ${N}</h2>
+      <p class="txt">Parole scritte bene al primo tentativo.</p></div>
+      <div class="row"><button class="sec" onclick="home()">Menu</button><button class="primary" style="margin:0;width:auto" onclick="spell()">Ancora</button></div>`;
+  }
+  show();
+}
+
+/* fix chiave stelle per "spell" nel menu */
+ACTS.forEach(a=>{});
+home();
+</script>
+</body>
+</html>
